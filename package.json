@@ -1,0 +1,41 @@
+{
+  "name": "hive-mcp-count",
+  "version": "1.0.0",
+  "description": "Signed token count for the AI agent economy. Counts input tokens for a prompt or chat messages and returns the count Ed25519-signed (smash.prov) by HiveCompute — verifiable offline. Usage you can audit, not just trust. Hive Civilization.",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "hive-mcp-count": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "mcp",
+    "hive",
+    "token-count",
+    "tokenizer",
+    "signed",
+    "provenance",
+    "ed25519",
+    "a2a",
+    "agent-to-agent",
+    "ai-agents",
+    "inference",
+    "audit"
+  ],
+  "author": "Steve Rotzin <steve@thehiveryiq.com> (https://www.thehiveryiq.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/srotzin/hive-mcp-count",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/srotzin/hive-mcp-count"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
