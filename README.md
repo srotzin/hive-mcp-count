@@ -87,7 +87,7 @@ Add the remote MCP server to any MCP-aware client:
 {
   "mcpServers": {
     "hive-count": {
-      "url": "https://hive-mcp-count.onrender.com/mcp",
+      "url": "https://mcp-count.thehiveryiq.com/mcp",
       "transport": "streamable-http"
     }
   }
@@ -122,7 +122,7 @@ curl -s -X POST http://localhost:3000/mcp \
 |---|---|---|
 | `PORT` | `3000` | |
 | `ENABLE` | `true` | Set to `false` to disable `tools/call`. |
-| `HIVE_COMPUTE_URL` | `https://hivecompute-g2g7.onrender.com` | Upstream HiveCompute base URL. |
+| `HIVE_COMPUTE_URL` | `https://api.thehiveryiq.com` | Upstream HiveCompute base URL. |
 
 ## Hard rules
 

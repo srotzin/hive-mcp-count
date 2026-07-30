@@ -7,7 +7,7 @@ startCommand:
     type: object
     properties: {}
     required: []
-  url: https://hive-mcp-count.onrender.com/mcp
+  url: https://mcp-count.thehiveryiq.com/mcp
 
 name: hive-mcp-count
 displayName: hive-mcp-count — Signed token count
@@ -31,7 +31,7 @@ repository:
   url: https://github.com/srotzin/hive-mcp-count
 
 transport: streamable-http
-endpoint: https://hive-mcp-count.onrender.com/mcp
+endpoint: https://mcp-count.thehiveryiq.com/mcp
 protocol: "2024-11-05"
 
 categories:
@@ -87,7 +87,7 @@ runtime:
       default: "true"
       required: false
     - name: HIVE_COMPUTE_URL
-      default: "https://hivecompute-g2g7.onrender.com"
+      default: "https://api.thehiveryiq.com"
       required: false
 
 brand:

@@ -7,7 +7,7 @@
   "websiteUrl": "https://www.thehiveryiq.com",
   "remotes": [
     {
-      "url": "https://hive-mcp-count.onrender.com/mcp",
+      "url": "https://mcp-count.thehiveryiq.com/mcp",
       "type": "streamable-http"
     }
   ],

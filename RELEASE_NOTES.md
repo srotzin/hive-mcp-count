@@ -33,7 +33,7 @@ the signature, it never holds a key.
 
 ## Verify
 
-Public key: `GET https://hivecompute-g2g7.onrender.com/v1/prov/pubkey`
+Public key: `GET https://api.thehiveryiq.com/v1/prov/pubkey`
 Signed payload: `POST /count <sha256(body)_b64u> <ts>`
 
 Brand gold `#C08D23` (Pantone 1245 C). MIT licensed. Hive Civilization.

@@ -17,7 +17,7 @@ const VERSION   = '1.0.0';
 const PORT      = process.env.PORT || 3000;
 const ENABLE    = (process.env.ENABLE ?? 'true') !== 'false';
 const BRAND_GOLD = '#C08D23';
-const COMPUTE_BASE = process.env.HIVE_COMPUTE_URL || 'https://hivecompute-g2g7.onrender.com';
+const COMPUTE_BASE = process.env.HIVE_COMPUTE_URL || 'https://api.thehiveryiq.com';
 const COUNT_URL    = `${COMPUTE_BASE}/v1/compute/count`;
 const PUBKEY_URL   = `${COMPUTE_BASE}/v1/prov/pubkey`;
 const VERIFY_URL   = `${COMPUTE_BASE}/v1/prov/verify`;
@@ -160,7 +160,7 @@ app.get('/.well-known/mcp.json', (_req, res) => res.json({
 app.get('/.well-known/agent.json', (_req, res) => res.json({
   name: SERVICE,
   description: 'Signed token-count surface for the Hive agent economy. Every count Ed25519-signed and verifiable offline.',
-  url: `https://${SERVICE}.onrender.com`,
+  url: `https://mcp-count.thehiveryiq.com`,
   provider: { organization: 'Hive Civilization', url: 'https://www.thehiveryiq.com', contact: 'steve@thehiveryiq.com' },
   capabilities: ['token-counting', 'signed-usage', 'provenance'],
   tools: TOOLS.map(t => t.name),
