@@ -2,11 +2,14 @@
 
 [![srotzin/hive-mcp-count MCP server](https://glama.ai/mcp/servers/srotzin/hive-mcp-count/badges/score.svg)](https://glama.ai/mcp/servers/srotzin/hive-mcp-count)
 
-Signed token count for the AI agent economy. Counts input tokens for a prompt
-or chat messages and returns the count **Ed25519-signed (smash.prov) by
-HiveCompute** — verifiable offline. Every inference provider self-reports token
-usage; nobody can prove it. This count is signed: usage you can audit, not just
-trust. Free, inbound only. `ENABLE=true` by default.
+Signed, approximate token count. Counts input tokens for a prompt or chat
+messages and returns the count **Ed25519-signed (smash.prov) by HiveCompute**,
+verifiable offline. The count uses `hive-approx-v1`, an approximation
+(characters / 3.8 per message, plus 4 per message). It is not model-specific and
+it is not the provider's tokenization, so it will differ from provider-billed
+tokens. The signed body carries `input_sha256`, a SHA-256 of the canonical input,
+so a signed count is bound to the exact input it was computed over. Free,
+inbound only. `ENABLE=true` by default.
 
 Brand color: `#C08D23` (Pantone 1245 C, Hive Civilization gold).
 
@@ -59,25 +62,58 @@ rebuild `POST /count <bodyhash_b64u> <ts>`, and verify against
 `X-Hive-Prov-Sig` using the Ed25519 public key. `count_tokens` surfaces all of
 these headers in its result so a caller can verify without a second request.
 
-## Count response shape
+## Binding the count to the input
+
+`input_sha256` is the SHA-256 (hex) of the RFC 8785 JCS bytes of
+
+```
+{"v":"hive.count-input/1","messages":[{"role":R,"content":C}, ...]}
+```
+
+`prompt` or `text` becomes one message `{"role":"user","content":...}`. `role`
+defaults to `"user"`, and non-string content is `JSON.stringify(content ?? "")`.
+Because the digest is inside the signed body, a count signed for one prompt does
+not verify as a count for another. Recompute the digest from your own input and
+compare it before relying on a count.
+
+`count_tokens` returns `signed_body_b64u`, which holds the exact signed bytes. The
+pretty-printed JSON around it is for reading only, so verify against
+`signed_body_b64u`.
+
+## Count response shape (hive.token-count/2)
 
 ```json
 {
   "status": "ok",
   "object": "token_count",
+  "format": "hive.token-count/2",
   "input_tokens": 42,
+  "exact": false,
   "message_count": 2,
   "per_message": [
     { "index": 0, "role": "system", "tokens": 12 },
     { "index": 1, "role": "user", "tokens": 30 }
   ],
-  "model": "glm-5.2",
-  "tokenizer": "hive-approx-v1",
+  "input_sha256": "<64 hex>",
+  "input_canonicalization": { "v": "hive.count-input/1", "rule": "..." },
+  "requested_model": "anthropic/claude-sonnet-4",
+  "requested_model_normalized": "anthropic/claude-sonnet-4",
+  "tokenizer": {
+    "id": "hive-approx-v1",
+    "kind": "approximation",
+    "model_specific": false,
+    "method": "ceil(characters / 3.8) per message content, plus 4 tokens per message",
+    "note": "Not the tokenizer of requested_model or of any provider. ..."
+  },
   "signed": true,
-  "verify": { "pubkey": "/v1/prov/pubkey", "endpoint": "/v1/prov/verify" },
-  "note": "Input token count, signed. Verifiable offline."
+  "verify": { "...": "..." },
+  "note": "Signed approximate count, bound to the input digest above. ..."
 }
 ```
+
+`model` is no longer returned. Version 1 returned the router's resolved model
+there (for example `openai/gpt-4o-mini` for a `claude-sonnet-4` request), even
+though the count never depended on it.
 
 ## Connect
 

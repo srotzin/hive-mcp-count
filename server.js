@@ -4,6 +4,8 @@
  *
  * One tool: count_tokens. Returns the input token count for a prompt or chat
  * messages, Ed25519-signed (smash.prov) by HiveCompute and verifiable offline.
+ * The count is an approximation (tokenizer hive-approx-v1, not model-specific).
+ * The signed body carries input_sha256, so a count is bound to the exact input.
  * Every inference provider self-reports token usage; nobody can prove it. This
  * count is signed — usage you can audit, not just trust.
  *
@@ -13,7 +15,7 @@
 import express from 'express';
 
 const SERVICE   = 'hive-mcp-count';
-const VERSION   = '1.0.0';
+const VERSION   = '1.1.0';
 const PORT      = process.env.PORT || 3000;
 const ENABLE    = (process.env.ENABLE ?? 'true') !== 'false';
 const BRAND_GOLD = '#C08D23';
@@ -26,7 +28,7 @@ const VERIFY_URL   = `${COMPUTE_BASE}/v1/prov/verify`;
 const TOOLS = [
   {
     name: 'count_tokens',
-    description: 'Count input tokens for a prompt or chat messages and return the count Ed25519-signed (smash.prov) by HiveCompute. Free, inbound only. The signature is returned so the count is verifiable offline at /v1/prov/verify — usage you can audit, not just trust. Provide one of: prompt, text, or messages[].',
+    description: 'Approximate input token count for a prompt or chat messages, Ed25519-signed (smash.prov) by HiveCompute. The tokenizer is hive-approx-v1, an approximation that is not model-specific and is not the provider\'s tokenization. The signed body carries input_sha256 (SHA-256 of the canonical input, hive.count-input/1), so the signature covers this exact input and cannot be moved to another prompt. Returns the raw signed body so it can be verified offline. Free, inbound only.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -43,7 +45,7 @@ const TOOLS = [
             },
           },
         },
-        model: { type: 'string', description: 'Optional model id to resolve routing against (does not affect the count).' },
+        model: { type: 'string', description: 'Optional model id. Echoed as requested_model; it does not change the count, and no other model is substituted.' },
       },
     },
   },
@@ -70,7 +72,9 @@ async function executeTool(name, args) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(15_000),
     });
-    const data = await r.json();
+    // Keep the exact bytes: the signature covers the raw body, so re-serialised JSON would not verify.
+    const raw = Buffer.from(await r.arrayBuffer());
+    let data; try { data = JSON.parse(raw.toString('utf8')); } catch { data = { status: 'error', error: 'non-JSON response', http_status: r.status }; }
     // Surface the signature headers alongside the JSON so the caller can verify.
     const sig = {
       'X-Hive-Prov-Sig':     r.headers.get('x-hive-prov-sig'),
@@ -79,11 +83,11 @@ async function executeTool(name, args) {
       'X-Hive-Prov-Iss':     r.headers.get('x-hive-prov-iss'),
       'X-Hive-Prov-Pubkey':  PUBKEY_URL,
     };
-    return { type: 'text', text: JSON.stringify({ ...data, signature_headers: sig }, null, 2) };
+    return { type: 'text', text: JSON.stringify({ ...data, signature_headers: sig, signed_body_b64u: raw.toString('base64url') }, null, 2) };
   }
   if (name === 'verify_signature') {
     return { type: 'text', text: JSON.stringify({
-      how: 'Hash the raw count response body with SHA-256 (base64url), rebuild the payload "POST /count <bodyhash_b64u> <ts>", and verify it against X-Hive-Prov-Sig using the Ed25519 public key.',
+      how: 'Decode signed_body_b64u (the raw count response body), hash it with SHA-256 (base64url), rebuild the payload "POST /count <bodyhash_b64u> <ts>", and verify it against X-Hive-Prov-Sig using the Ed25519 public key. Then recompute input_sha256 from your own input per input_canonicalization.rule and compare: the count is evidence only for the input whose digest it carries. The count is an approximation (hive-approx-v1), not the provider\'s tokenization.',
       algorithm: 'Ed25519',
       pubkey_url: PUBKEY_URL,
       verify_endpoint: VERIFY_URL,

@@ -1,6 +1,6 @@
 {
   "name": "hive-mcp-count",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Signed token count for the AI agent economy. Counts input tokens for a prompt or chat messages and returns the count Ed25519-signed (smash.prov) by HiveCompute — verifiable offline. Usage you can audit, not just trust. Hive Civilization.",
   "type": "module",
   "main": "server.js",

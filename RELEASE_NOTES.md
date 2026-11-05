@@ -1,3 +1,10 @@
+# 1.1.0 (unreleased, branch)
+
+- The count is described honestly as an approximation (`hive-approx-v1`, not model-specific).
+- `model` is echoed only as `requested_model`. No other model is substituted.
+- The signed body carries `input_sha256` (hive.count-input/1), which binds the count to the exact input.
+- `count_tokens` returns `signed_body_b64u`, the exact signed bytes, so offline verification works. Re-serialised JSON did not verify.
+
 # v1.0.0 — HiveCount MCP Server
 
 First public release of `hive-mcp-count` — a signed token-count surface for the

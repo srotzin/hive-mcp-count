@@ -3,7 +3,7 @@
   "name": "io.github.srotzin/hive-mcp-count",
   "title": "Hive Signed Token Count",
   "description": "Signed token count for the AI agent economy. Counts input tokens for a prompt or chat messages and returns the count Ed25519-signed by HiveCompute, verifiable offline.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://www.thehiveryiq.com",
   "remotes": [
     {
